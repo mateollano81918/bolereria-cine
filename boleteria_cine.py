@@ -1,20 +1,26 @@
-# ============================================================
 # PROYECTO FINAL 2 - BOLETERÍA DE CINE
 # Entrega: 10/12/2026
-# Estudiante: [Tu Nombre]
-# ============================================================
+# Estudiante: Mateo llano salazar
+#
+# Registro de versiones (fecha y hora):
+# - Versión 1 (06/12/2026 02:10 a. m.): Estructura inicial, funciones del cine y menú principal.
+# - Versión 2 (06/12/2026 02:23 a. m.): Registro de compras, descuento del 15% y consultas por cliente.
+# - Versión 3 (06/12/2026 02:43 a. m.): Modificar nombre, cancelar compra y resumen por función.
 
+# Datos iniciales de las tres funciones del cine (12 puestos cada una: del 1 al 12)
 funciones = {
     "1": {"nombre": "Aventura", "precio": 16000, "ocupados": []},
     "2": {"nombre": "Comedia", "precio": 14000, "ocupados": []},
     "3": {"nombre": "Misterio", "precio": 18000, "ocupados": []},
 }
 
+# Lista donde se guardan todas las compras registradas
 compras = []
 siguiente_numero_compra = 1
 
 
 def obtener_puestos_libres(codigo_funcion):
+    """Devuelve una lista con los números de puestos disponibles (1 al 12)."""
     libres = []
     ocupados = funciones[codigo_funcion]["ocupados"]
     for puesto in range(1, 13):
@@ -24,6 +30,7 @@ def obtener_puestos_libres(codigo_funcion):
 
 
 def pedir_entero(mensaje):
+    """Pide un número entero por teclado y valida que sea correcto."""
     while True:
         dato = input(mensaje).strip()
         try:
@@ -33,6 +40,7 @@ def pedir_entero(mensaje):
 
 
 def pedir_decimal_no_negativo(mensaje):
+    """Pide un número decimal mayor o igual a 0."""
     while True:
         dato = input(mensaje).strip().replace(",", ".")
         try:
@@ -46,6 +54,7 @@ def pedir_decimal_no_negativo(mensaje):
 
 
 def pedir_texto_no_vacio(mensaje):
+    """Pide un texto por teclado evitando que quede vacío."""
     while True:
         texto = input(mensaje).strip()
         if texto == "":
@@ -55,6 +64,7 @@ def pedir_texto_no_vacio(mensaje):
 
 
 def mostrar_una_compra(compra):
+    """Muestra en pantalla toda la información de una compra."""
     puestos_ordenados = sorted(compra["puestos"])
     print(f"Compra #{compra['numero']} | Estado: {compra['estado']}")
     print(f"  Cliente: {compra['cliente']}")
@@ -68,7 +78,16 @@ def mostrar_una_compra(compra):
     print(f"  Total a pagar: ${compra['total']:,.2f}")
 
 
+def buscar_compra_por_numero(numero):
+    """Busca una compra por su número. Si no existe, devuelve None."""
+    for compra in compras:
+        if compra["numero"] == numero:
+            return compra
+    return None
+
+
 def mostrar_funciones():
+    """Opción 1: Muestra funciones, precios y puestos disponibles."""
     print("\n--- FUNCIONES DISPONIBLES ---")
     for codigo in ["1", "2", "3"]:
         info = funciones[codigo]
@@ -78,9 +97,12 @@ def mostrar_funciones():
 
 
 def registrar_compra():
+    """Opción 2 y 3: Registra una compra, valida puestos y calcula total con descuento."""
     global siguiente_numero_compra
+
     print("\n--- REGISTRAR COMPRA ---")
     cliente = pedir_texto_no_vacio("Nombre del cliente: ")
+
     mostrar_funciones()
     while True:
         codigo = input("Elige el número de la función (1, 2 o 3): ").strip()
@@ -104,6 +126,7 @@ def registrar_compra():
 
     puestos_elegidos = []
     print(f"Puestos libres en {funciones[codigo]['nombre']}: {libres}")
+
     for i in range(cantidad):
         while True:
             puesto = pedir_entero(f"Ingresa el puesto #{i + 1} (del 1 al 12): ")
@@ -115,12 +138,21 @@ def registrar_compra():
                 puestos_elegidos.append(puesto)
                 break
 
-    cargo_adicional = pedir_decimal_no_negativo("Cargo adicional por entrada (decimal, puede ser 0): ")
+    cargo_adicional = pedir_decimal_no_negativo(
+        "Cargo adicional por entrada (decimal, puede ser 0): "
+    )
+
     precio_unitario = funciones[codigo]["precio"]
     subtotal = (precio_unitario + cargo_adicional) * cantidad
-    descuento = subtotal * 0.15 if cantidad >= 4 else 0.0
+
+    if cantidad >= 4:
+        descuento = subtotal * 0.15
+    else:
+        descuento = 0.0
+
     total = subtotal - descuento
 
+    # Guardar puestos como ocupados en la función
     for puesto in puestos_elegidos:
         funciones[codigo]["ocupados"].append(puesto)
 
@@ -138,21 +170,27 @@ def registrar_compra():
         "total": total,
         "estado": "Vigente",
     }
+
     compras.append(nueva_compra)
     siguiente_numero_compra += 1
+
     print("\n¡Compra registrada con éxito!")
     mostrar_una_compra(nueva_compra)
 
 
 def consultar_compras():
+    """Opción 3 del menú: Muestra todas las compras o busca por nombre de cliente."""
     print("\n--- CONSULTAR COMPRAS ---")
     if len(compras) == 0:
         print("Todavía no hay compras registradas.")
         return
+
     print("1. Ver todas las compras")
     print("2. Buscar por cliente")
     opcion = input("Elige una opción (1 o 2): ").strip()
+
     if opcion == "1":
+        print("\nListado de todas las compras:")
         for compra in compras:
             print("-" * 40)
             mostrar_una_compra(compra)
@@ -170,28 +208,6 @@ def consultar_compras():
         print("Opción no válida.")
 
 
-def menu_principal():
-    while True:
-        print("\n========================================")
-        print("       BOLETERÍA DE CINE - MENÚ")
-        print("========================================")
-        print("1. Mostrar funciones, precios y puestos disponibles")
-        print("2. Registrar una compra")
-        print("3. Consultar compras y buscar por cliente")
-        print("7. Salir")
-        opcion = input("Selecciona una opción (1-7): ").strip()
-        if opcion == "1":
-            mostrar_funciones()
-        elif opcion == "2":
-            registrar_compra()
-        elif opcion == "3":
-            consultar_compras()
-        elif opcion == "7":
-            print("Gracias por usar el sistema de boletería. ¡Hasta luego!")
-            break
-        else:
-            print("Opción incorrecta.")
-
-
-if __name__ == "__main__":
-    menu_principal()
+def modificar_nombre_cliente():
+    """Opción 4 del menú: Modifica el nombre del cliente mostrando antes y después."""
+    print("\n--- MOD
